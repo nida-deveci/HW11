@@ -1,0 +1,127 @@
+using System;
+
+class InsufficientBalanceException : Exception
+{
+    public InsufficientBalanceException(string message) : base(message) { }
+}
+
+
+class Account
+{
+    public string Owner { get; set; }
+    public decimal Balance { get; private set; }
+    public DateTime OpenedOn { get; }
+
+
+    private string transactions = "";
+
+    public Account(string owner, decimal initialBalance)
+    {
+        Owner = owner;
+        Balance = initialBalance;
+        OpenedOn = DateTime.Now;
+    }
+
+
+    public void Deposit(decimal amount)
+    {
+        if (amount <= 0)
+            throw new ArgumentOutOfRangeException(nameof(amount), "Amount must be greater than 0.");
+
+        Balance += amount;
+        transactions += $"{DateTime.Now:dd.MM.yyyy HH:mm} | Deposit: +{amount} TL | Balance: {Balance} TL\n";
+    }
+
+
+    public void Withdraw(decimal amount)
+    {
+        if (amount <= 0)
+            throw new ArgumentOutOfRangeException(nameof(amount), "Amount must be greater than 0.");
+
+        if (amount > Balance)
+            throw new InsufficientBalanceException("Amount not enough!");
+
+        Balance -= amount;
+        transactions += $"{DateTime.Now:dd.MM.yyyy HH:mm} | Withdraw:   -{amount} TL | Bakiye: {Balance} TL\n";
+    }
+
+
+    public void PrintStatement()
+    {
+        TimeSpan duration = DateTime.Now - OpenedOn;
+        Console.WriteLine($"\n Summarize of Account ({Owner}) ");
+        Console.WriteLine($"Opening Time: {OpenedOn:dd.MM.yyyy HH:mm}");
+        Console.WriteLine($"Account Time : {duration.Days} gün");
+        Console.WriteLine($"Balance: {Balance} TL\n");
+
+        if (transactions == "")
+        {
+            Console.WriteLine("Anything happened.");
+        }
+        else
+        {
+            Console.Write(transactions);
+        }
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Account acc = new Account("Ahmet Yılmaz", 100);
+
+        while (true)
+        {
+            Console.WriteLine("\n1 Deposit | 2 Withdraw | 3 Statement | 0 Exit");
+            Console.Write("Your Choice: ");
+            string choice = Console.ReadLine();
+
+            if (choice == "0") break;
+
+            try
+            {
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Deposit Money: ");
+                        if (decimal.TryParse(Console.ReadLine(), out decimal depAmount))
+                        {
+                            acc.Deposit(depAmount);
+                            Console.WriteLine("Deposited.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid Input.");
+                        }
+                        break;
+
+                    case "2":
+                        Console.Write("Withdraw Money: ");
+                        if (decimal.TryParse(Console.ReadLine(), out decimal withAmount))
+                        {
+                            acc.Withdraw(withAmount);
+                            Console.WriteLine("Money withdrawed.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid Input.");
+                        }
+                        break;
+
+                    case "3":
+                        acc.PrintStatement();
+                        break;
+
+                    default:
+                        Console.WriteLine("Invalid Input.");
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
+        }
+    }
+}
